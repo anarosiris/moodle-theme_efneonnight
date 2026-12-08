@@ -32,11 +32,21 @@ The full user guide, with screenshots, is in `docs/manual/` as a PDF:
 
 ## Customising
 
-Colours and the other design tokens are the variables at the top of
+**Settings page.** Site administration → Appearance → Themes → **Neon Night**
+(the cog on the theme's card) has the theme's own settings: checkboxes that turn
+each decoration on or off and colour pickers for the main colours. A colour left
+empty uses the theme's own colour, and with every setting at its default value
+the theme looks exactly as designed. Under each setting, a small preview shows
+what it changes. Saving rebuilds the theme's CSS.
+
+**Variables.** Every colour and design token is also a variable at the top of
 `scss/preset.scss` (its INSTRUCTIONS block explains them). The variables marked
 `!default` are changed without editing that file: for the whole site in Boost
 Union → Look → SCSS → *Raw initial SCSS*, or for one category or cohort only
 with a Boost Union flavour (Boost Union → Flavours → *Raw initial SCSS*).
+Variables written there keep working and take precedence over the settings
+page: if the same variable is set in both places, the one in *Raw initial SCSS*
+is used.
 
 ## Support and issues
 

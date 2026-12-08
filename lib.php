@@ -51,13 +51,15 @@ function theme_efneonnight_get_main_scss_content($theme) {
 }
 
 /**
- * Get SCSS to prepend. Moodle already adds Boost Union's pre SCSS as the parent theme's.
+ * Get SCSS to prepend: the variables of the theme's design settings that differ from the defaults.
+ *
+ * Moodle already adds Boost Union's pre SCSS (with its "Raw initial SCSS") as the parent theme's, before this one.
  *
  * @param \core\output\theme_config $theme The theme config object.
  * @return string
  */
 function theme_efneonnight_get_pre_scss($theme) {
-    return '';
+    return \theme_efneonnight\design_settings::get_pre_scss();
 }
 
 /**

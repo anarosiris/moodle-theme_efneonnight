@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_efneonnight';
-$plugin->version = 2026111700;
-$plugin->release = '1.1.0';
+$plugin->version = 2026120701;
+$plugin->release = '1.3.4';
 $plugin->requires = 2026042000;
 $plugin->supported = [502, 503];
 $plugin->maturity = MATURITY_STABLE;

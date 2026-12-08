@@ -30,7 +30,9 @@
 //      tarjeta, apagar $neon-vidrio (crea bloque contenedor).
 // 5. VERIFICADO. Moodle 5.2 + Boost Union v5.2-r13 (19-oct-2026):
 //    compila sin fallback y axe-core (WCAG 2.2 AA) sin infracciones en
-//    login, panel, curso y actividad.
+//    login, panel, curso y actividad. Moodle 5.2.5 y 5.3.1 con Boost Union v5.2-r13 y
+//    v5.3-r3 (07-dic-2026): contraste medido en tablas, avisos, listas, formularios,
+//    ventanas de diálogo, etiquetas de fichero y en el menú y las pestañas nuevas.
 // ─────────────────────────────────────────────
 //
 // ─────────────── INSTRUCTIONS (EN) ───────────────
@@ -55,7 +57,9 @@
 //      card, turn $neon-vidrio off (it creates a containing block).
 // 5. VERIFIED. Moodle 5.2 + Boost Union v5.2-r13 (19 Oct 2026):
 //    compiles without fallback and axe-core (WCAG 2.2 AA) reports no violations
-//    on login, dashboard, course and activity pages.
+//    on login, dashboard, course and activity pages. Moodle 5.2.5 and 5.3.1 with Boost
+//    Union v5.2-r13 and v5.3-r3 (7 Dec 2026): contrast measured on tables, notices, lists,
+//    forms, dialogue windows, file labels and on the new menu and tabs.
 // ─────────────────────────────────────────────
 
 // Tokens del design system de Moodle: OBLIGATORIO desde Moodle 5.3 (su SCSS
@@ -65,6 +69,19 @@
 // $mds-* variables; without this line the preset falls back to the default
 // CSS). Available since Moodle 5.2. On Moodle 5.1, remove this line.
 @import "design-system";
+
+// Tipografía de Moodle 5.3: sus componentes nuevos (p. ej. las pestañas del curso) piden «Noto Sans»
+// sin alternativa, así que el preset carga las mismas tres piezas que el preset de serie de Boost
+// (pila de fuentes, caras de Noto Sans y pila por idioma). En Moodle 5.2 esos ficheros no existen:
+// se detecta por un token que solo trae el design system de 5.3 y no se importa nada (CSS idéntico).
+// No borrar estas líneas: sin ellas, en 5.3 esos componentes salen con la fuente serif del navegador.
+// EN: Moodle 5.3 typography: its new components (e.g. the course tabs) ask for "Noto Sans" with no
+// fallback, so the preset loads the same three pieces as Boost's stock preset (font stack, Noto Sans
+// faces and per-language stack). Those files do not exist on Moodle 5.2: it is detected through a
+// token that only the 5.3 design system brings, and nothing is imported (identical CSS).
+// Do not delete these lines: without them those components render in the browser's serif font on 5.3.
+$ef-fuentes-moodle: variable-exists(mds-font-family-base-jp);
+@if $ef-fuentes-moodle { @import "moodle/font-stack"; }
 
 $white: #fff;
 // Escala de grises INVERTIDA (tema oscuro): los tonos "claros" (usados como
@@ -188,10 +205,101 @@ $btn-close-color: $neon-texto;
 $nav-tabs-link-active-color: $neon-titulos;
 $breadcrumb-divider-color: #8892a6;
 $breadcrumb-active-color: #c6cdd9;
+// Paleta oscura sobre el modo claro de Bootstrap (el tema se sirve con data-bs-theme="light"): Bootstrap
+// saca de estas variables los colores «de énfasis» y los tonos suaves, y de serie los calcula para fondo
+// claro.
+// - $body-emphasis-color (de serie negro) es --bs-emphasis-color: el texto de las cabeceras de tabla
+//   (th de .table / .generaltable) y el de un enlace de lista (.list-group-item-action) bajo el ratón o
+//   con el foco. Va con el color del texto.
+// - Las tres $table-*-bg dependen también de él: se fijan a su valor de siempre (velo negro) para que el
+//   rayado y el realce de las filas no cambien de aspecto.
+// - $light-bg-subtle y $dark-bg-subtle (de serie, grises medios con esta escala invertida) son el fondo
+//   de .alert-light / .alert-dark, .list-group-item-light / -dark y .btn-subtle-light / -dark; con su
+//   texto claro daban 2:1 y 3,9:1. Pasan a ser paneles, con su borde.
+// EN: Dark palette on Bootstrap's light mode (the theme is served with data-bs-theme="light"): Bootstrap
+// takes its "emphasis" colours and subtle shades from these variables and computes them for a light
+// background by default.
+// - $body-emphasis-color (black by default) is --bs-emphasis-color: the text of table headers (th in
+//   .table / .generaltable) and of a list link (.list-group-item-action) when hovered or focused. It
+//   follows the text colour.
+// - The three $table-*-bg also depend on it: they are pinned to their former value (black veil) so row
+//   striping and highlighting keep their look.
+// - $light-bg-subtle and $dark-bg-subtle (by default mid greys with this inverted scale) are the
+//   background of .alert-light / .alert-dark, .list-group-item-light / -dark and .btn-subtle-light /
+//   -dark; with their light text they gave 2:1 and 3.9:1. They become panels, with their border.
+$body-emphasis-color: $neon-texto;
+$table-striped-bg: rgba($black, .05);
+$table-active-bg: rgba($black, .1);
+$table-hover-bg: rgba($black, .075);
+$light-bg-subtle: $neon-panel-2;
+$light-border-subtle: $gray-400;
+$dark-bg-subtle: $neon-panel-2;
+$dark-border-subtle: $gray-400;
+// Texto sobre el color neón ($neon-tinta, como en el botón principal) en lo que Bootstrap rellena con
+// $primary y escribe en blanco: elemento elegido de menús, listas, pastillas y paginación, la marca de
+// las casillas y la barra de progreso (blanco sobre el neón de serie daba 1,9:1).
+// EN: Text on the neon colour ($neon-tinta, as on the main button) for what Bootstrap fills with
+// $primary and writes in white: the chosen item of menus, lists, pills and pagination, the tick of
+// checkboxes and the progress bar (white on the stock neon gave 1.9:1).
+$component-active-color: $neon-tinta;
+$progress-bar-color: $neon-tinta;
+// Texto oscuro sobre un fondo que sigue claro: <mark> (melocotón pálido).
+// EN: Dark text on a background that stays light: <mark> (pale peach).
+$mark-color: $neon-fondo;
+// Zona de ficheros de los formularios: Moodle pone fondo blanco tras el nombre del fichero (un enlace
+// claro) y al pasar el ratón por su miniatura.
+// EN: File area of forms: Moodle puts a white background behind the file name (a light link) and
+// behind its thumbnail on hover.
+$filemanager-filename-bg: $neon-panel;
+$filemanager-thumbnail-over-bg: $neon-panel-2;
+// Lista de sugerencias de los campos de autocompletar (buscar usuarios, etiquetas…): Moodle le da fondo
+// blanco y el texto del tema es claro (1,2:1). EN: Suggestion list of autocomplete fields (search users,
+// tags…): Moodle gives it a white background and the theme text is light (1.2:1).
+$forms-autocomplete-bg: $neon-panel;
+// Selector de ficheros (la ventana «Selector de archivos»): su panel era blanco con los rótulos del
+// tema, claros. Paneles del tema en el fondo, la lista y la tabla.
+// EN: File picker (the "File picker" dialogue): its panel was white with the theme's light labels.
+// Theme panels for the background, the list and the table.
+$filemanager-picker-bg: $neon-panel;
+$filemanager-picker-active-bg: $neon-panel-2;
+$filemanager-picker-thumbnail-bg: $neon-panel;
+$filemanager-picker-thumbnail-border-color: $gray-400;
+$filemanager-thumbnail-border-color: $neon-panel;
+$filemanager-yui-table-header-bg: $neon-panel-2;
+$filemanager-yui-table-header-color: $gray-700;
+$filemanager-yui-table-header-border-left-color: $neon-panel-2;
+$filemanager-yui-table-cell-odd-bg: $neon-panel-2;
+$filemanager-yui-table-cell-odd-border-color: $neon-panel-2;
+$filemanager-yui-table-cell-even-bg: $neon-panel;
+$filemanager-yui-table-cell-even-border-color: $neon-panel;
+$filemanager-ygtvfocus-bg: $neon-panel-2;
+$filemanager-select-bg: $neon-panel;
+// Ventanas de diálogo antiguas de Moodle (YUI: el selector de ficheros, entre otras). En Moodle 5.3
+// toman el fondo y los bordes del design system, que ya siguen al tema; en 5.2 son blanco y grises
+// fijos, con el título y los enlaces claros del tema encima. Solo se tocan en 5.2.
+// EN: Moodle's legacy dialogue windows (YUI: the file picker, among others). On Moodle 5.3 they take
+// their background and borders from the design system, which already follows the theme; on 5.2 they
+// are fixed white and greys, under the theme's light title and links. 5.2 only.
+@if not $ef-fuentes-moodle {
+    $dialogue-base-bg: $neon-panel-2 !global;
+    $dialogue-base-border-color: $gray-400 !global;
+    $dialogue-base-hd-border-color: $gray-400 !global;
+    $dialogue-lightbox-bg: $neon-panel-2 !global;
+    $dialogue-exception-label-bg: $neon-panel !global;
+    $dialogue-exception-label-border-color: $gray-400 !global;
+    $dialogue-exception-pre-bg: $neon-panel-2 !global;
+    $dialogue-exception-pre-border-color: $gray-400 !global;
+    $dialogue-exception-file-color: $neon-enlace !global;
+    $dialogue-exception-call-color: $neon-texto !global;
+    $dialogue-exception-call-border-color: $gray-400 !global;
+    $chooserdialogue-bg: $neon-panel !global;
+}
 // ────────────────────────────────────────
 
+@if $ef-fuentes-moodle { @import "moodle/fonts"; }
 @import "fontawesome";
 @import "bootstrap";
+@if $ef-fuentes-moodle { @import "moodle/font-stack-lang"; }
 @import "moodle";
 
 .navbar.fixed-top {
@@ -272,6 +380,310 @@ $breadcrumb-active-color: #c6cdd9;
 .badge.bg-info, .badge.text-bg-info, .badge.bg-success, .badge.text-bg-success,
 .badge.bg-warning, .badge.text-bg-warning, .badge.bg-danger, .badge.text-bg-danger { color: $body-bg !important; }
 .count-container, .navbar .count-container { color: $body-bg; }
+// Insignia «dark»: con la escala invertida su fondo es casi blanco y Bootstrap deja el texto en blanco.
+// EN: "dark" badge: with the inverted scale its background is nearly white and Bootstrap keeps white text.
+.badge.bg-dark { color: $body-bg !important; }
+// Insignia del color neón y día de hoy del calendario: texto de $neon-tinta, no blanco (1,9:1).
+// EN: Neon-colour badge and today's date in the calendar: $neon-tinta text instead of white (1.9:1).
+.badge.bg-primary, .badge.badge-primary, .today .day-number-circle .day-number { color: $neon-tinta !important; }
+// Títulos dentro de una caja con color de fondo y texto a juego (.text-bg-*: cabeceras de tarjeta de
+// los informes) y de los fondos que siguen claros (alertas, tonos suaves, listas de color): el color
+// fijo de los títulos del tema ganaba al de la caja (título casi blanco sobre el neón, 1,8:1). Ahora
+// heredan el color de la caja.
+// EN: Headings inside a box with a matching background and text colour (.text-bg-*: card headers of
+// reports) and inside the backgrounds that stay light (alerts, subtle shades, coloured lists): the
+// theme's fixed heading colour beat the box colour (near-white heading on the neon, 1.8:1). They now
+// inherit the colour of the box.
+// Bootstrap pinta los títulos con var(--bs-heading-color); «currentcolor» ahí equivale a heredar. (No se
+// escribe h1…h6 dentro de :is(): Bootstrap los extiende con @extend y el selector sale roto.)
+// EN: Bootstrap paints headings with var(--bs-heading-color); "currentcolor" there means inherit. (h1…h6
+// are not written inside :is(): Bootstrap extends them with @extend and the selector comes out broken.)
+:is(
+    .text-bg-primary, .text-bg-secondary, .text-bg-success, .text-bg-info, .text-bg-warning, .text-bg-danger, .text-bg-light, .text-bg-dark,
+    .alert-primary, .alert-secondary, .alert-success, .alert-info, .alert-warning, .alert-danger, .alert-light, .alert-dark,
+    .bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle, .bg-light-subtle, .bg-dark-subtle,
+    .list-group-item-primary, .list-group-item-secondary, .list-group-item-success, .list-group-item-info, .list-group-item-warning, .list-group-item-danger, .list-group-item-light, .list-group-item-dark
+) { --bs-heading-color: currentcolor; }
+// Alertas «light» y «dark»: sus fondos son paneles oscuros (ver $light-bg-subtle), pero Moodle oscurece
+// los enlaces y la × de cada alerta a partir de su color, y aquí salían en gris medio (1,4:1).
+// EN: "light" and "dark" alerts: their backgrounds are dark panels (see $light-bg-subtle), but Moodle
+// darkens each alert's links and × from its colour, and here they came out mid grey (1.4:1).
+// Lo mismo en la cabecera y el pie de una tabla dentro de cualquier aviso, que son paneles oscuros (el
+// tono oscuro del aviso daba ahí 1,8-3,0:1).
+// EN: The same in the head and foot of a table inside any notice, which are dark panels (the dark shade
+// of the notice gave 1.8-3.0:1 there).
+.alert-light, .alert-dark, .alert .table thead, .alert .table tfoot {
+    a:not(.btn) { color: $link-color; }
+}
+.alert-light, .alert-dark {
+    .btn-close { color: $neon-texto; }
+}
+// Botones con forma de enlace (a.btn) dentro de cualquier aviso: esa misma regla de Moodle les ponía el
+// color oscurecido del aviso en vez del suyo (2:1 a 4:1 sobre el botón). Recuperan el color del botón
+// en cada estado. En los avisos de fondo claro, solo los botones con relleno: a los de
+// contorno o sin fondo les conviene el tono oscuro del aviso. [class~="btn"] y no .btn: Moodle extiende .btn con @extend a muchos selectores y la
+// regla saldría enorme.
+// EN: Link-shaped buttons (a.btn) inside any notice: that same Moodle rule gave them the darkened colour
+// of the notice instead of their own (2:1 to 4:1 on the button). They get the button colour back in
+// every state. On the light-background notices, only filled buttons: outline or
+// background-less ones are better off with the dark shade of the notice. [class~="btn"] rather than .btn: Moodle @extends .btn to many selectors and the rule
+// would be huge.
+:is(.alert-light, .alert-dark) a[class~="btn"],
+.alert a[class~="btn-primary"],
+.alert a[class~="btn-secondary"],
+.alert a[class~="btn-success"],
+.alert a[class~="btn-info"],
+.alert a[class~="btn-warning"],
+.alert a[class~="btn-danger"],
+.alert a[class~="btn-light"] {
+    color: var(--bs-btn-color);
+    &:hover, &:focus-visible { color: var(--bs-btn-hover-color); }
+    &.active, &:active { color: var(--bs-btn-active-color); }
+    &.disabled { color: var(--bs-btn-disabled-color); }
+}
+// En los avisos de fondo claro, el botón con forma de enlace (a.btn-link) tomaba bajo el ratón o con
+// foco el color de enlace del tema, claro (1,2-1,6:1): conserva el tono oscuro del aviso. Y el botón de
+// icono (.btn-icon) se ponía de fondo el panel oscuro del tema bajo ese tono oscuro (1,3-2,0:1): un
+// velo oscuro sobre el aviso.
+// EN: On light-background notices, the link-shaped button (a.btn-link) took the theme's light link
+// colour when hovered or focused (1.2-1.6:1): it keeps the dark shade of the notice. And the icon
+// button (.btn-icon) got the theme's dark panel as background under that dark shade (1.3-2.0:1): a dark
+// veil over the notice.
+.alert:not(.alert-light):not(.alert-dark) {
+    [class~="btn-link"] {
+        --bs-btn-color: var(--bs-alert-link-color);
+        --bs-btn-hover-color: var(--bs-alert-link-color);
+        --bs-btn-active-color: var(--bs-alert-link-color);
+    }
+    [class~="btn-icon"] {
+        --bs-btn-color: var(--bs-alert-color);
+        --bs-btn-hover-bg: #{rgba($neon-fondo, .12)};
+        --bs-btn-active-bg: #{rgba($neon-fondo, .12)};
+    }
+}
+.alert a.btn-primary { &, &:hover, &:focus, &.active, &:active { color: $neon-tinta; } }
+// Menú desplegable dentro de un aviso: Moodle daba a sus elementos (a.dropdown-item) el tono oscuro del
+// aviso sobre el panel oscuro del menú (1,6-2,7:1). Recuperan los colores del menú en cada estado.
+// EN: Dropdown menu inside a notice: Moodle gave its items (a.dropdown-item) the dark shade of the
+// notice on the menu's dark panel (1.6-2.7:1). They get the menu colours back in every state.
+.alert .dropdown-menu a.dropdown-item {
+    color: var(--bs-dropdown-link-color);
+    &:hover, &:focus { color: var(--bs-dropdown-link-hover-color); }
+    &.active, &:active { color: var(--bs-dropdown-link-active-color); }
+    &.disabled { color: var(--bs-dropdown-link-disabled-color); }
+}
+// Lo mismo con los enlaces de una lista (a.list-group-item) dentro de un aviso: tono oscuro del aviso
+// sobre el panel oscuro de la lista (1,6-2,7:1). Recuperan los colores de la lista en cada estado.
+// EN: The same for list links (a.list-group-item) inside a notice: dark shade of the notice on the dark
+// panel of the list (1.6-2.7:1). They get the list colours back in every state.
+.alert a.list-group-item {
+    color: var(--bs-list-group-color);
+    &.list-group-item-action:not(.active) {
+        &:not(.disabled) { color: var(--bs-list-group-action-color); }
+        &:hover, &:focus { color: var(--bs-list-group-action-hover-color); }
+        &:active { color: var(--bs-list-group-action-active-color); }
+    }
+    &.disabled { color: var(--bs-list-group-disabled-color); }
+    &.active { color: var(--bs-list-group-active-color); }
+}
+// Menús cuyos elementos son una caja con el enlace dentro (<div class="dropdown-item"><a>, <li
+// class="dropdown-item"><a>: menús de acciones, competencias): Moodle pinta ese enlace, bajo el ratón o
+// con foco, con el color del elemento ELEGIDO ($neon-tinta, pensado para el fondo neón), pero el fondo
+// es el de «bajo el ratón», oscuro (1,3:1). Toma el color de texto de ese estado. Se excluyen los
+// elementos elegidos, que sí llevan el fondo neón.
+// EN: Menus whose items are a box with the link inside (<div class="dropdown-item"><a>, <li
+// class="dropdown-item"><a>: action menus, competencies): Moodle paints that link, when hovered or
+// focused, in the colour of the CHOSEN item ($neon-tinta, meant for the neon background), but the
+// background is the dark hover one (1.3:1). It takes the text colour of that state. Chosen items, which
+// do get the neon background, are left out.
+.dropdown-item:not(.active):not(:active):not([aria-current="true"]):is(:hover, :focus, :focus-within) a {
+    color: $dropdown-link-hover-color;
+}
+// Tablas y filas de color (.table-primary, tr.table-warning…): Moodle hace que las celdas del cuerpo
+// hereden fondo y color, así que el fondo claro de Bootstrap no llegaba a pintarse y quedaba su texto
+// negro sobre la página oscura (1,2:1). El fondo va en la tabla o en la fila, de donde lo heredan.
+// (.table-light es un panel oscuro con texto claro.)
+// EN: Coloured tables and rows (.table-primary, tr.table-warning…): Moodle makes body cells inherit
+// background and colour, so Bootstrap's light background was never painted and its black text sat on
+// the dark page (1.2:1). The background goes on the table or the row, where cells inherit it from.
+// (.table-light is a dark panel with light text.)
+.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-light, .table-dark {
+    background-color: var(--bs-table-bg);
+}
+// Sobre esos fondos claros, los enlaces (color de enlace del tema, claro: 1,5:1), el texto secundario
+// (.text-muted, 1,0:1) y el texto con énfasis (.text-body-emphasis, 1,1:1) pasan a oscuros: el enlace
+// hereda el negro de la fila y va subrayado. No en una celda suelta con la clase (td.table-warning),
+// que Moodle deja sin fondo y con el texto claro.
+// EN: On those light backgrounds, links (the theme's light link colour: 1.5:1), secondary text
+// (.text-muted, 1.0:1) and emphasis text (.text-body-emphasis, 1.1:1) turn dark: the link inherits the
+// row's black and is underlined. Not on a single cell carrying the class (td.table-warning), which
+// Moodle leaves with no background and light text.
+:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-dark):not(td):not(th) {
+    --bs-secondary-color: #{rgba($neon-fondo, .8)};
+    --bs-emphasis-color: #{$neon-fondo};
+    --bs-emphasis-color-rgb: #{red($neon-fondo)}, #{green($neon-fondo)}, #{blue($neon-fondo)};
+    a:not(.btn):not(.dropdown-item):not(.list-group-item):not(.page-link) { color: inherit; text-decoration: underline; }
+    // Botones de icono de la fila (lápiz, papelera: a.btn-link; los tres puntos del menú de acciones:
+    // a.btn-icon, que tomaba el texto claro del tema, 1,07:1): del color del texto de la fila en todos
+    // sus estados. Bajo el ratón, con foco o con el menú abierto, .btn-icon se pone de fondo el panel
+    // oscuro del tema: aquí, un velo oscuro sobre la fila.
+    // EN: Icon buttons of the row (pencil, bin: a.btn-link; the action menu's three dots: a.btn-icon,
+    // which took the theme's light text, 1.07:1): the row's text colour in every state. When hovered,
+    // focused or with its menu open, .btn-icon gets the theme's dark panel as background: here, a dark
+    // veil over the row.
+    [class~="btn-link"], [class~="btn-icon"] {
+        --bs-btn-color: var(--bs-table-color);
+        --bs-btn-hover-color: var(--bs-table-color);
+        --bs-btn-active-color: var(--bs-table-color);
+    }
+    [class~="btn-icon"] {
+        --bs-btn-hover-bg: #{rgba($neon-fondo, .12)};
+        --bs-btn-active-bg: #{rgba($neon-fondo, .12)};
+        // El anillo de foco neón no se ve sobre estos fondos: contorno del color del texto de la fila.
+        // EN: The neon focus ring does not show on these backgrounds: outline in the row's text colour.
+        &:focus-visible { outline: .2rem solid var(--bs-table-color); }
+    }
+    // Botones de contorno gris (2,5:1 sobre la fila) y neón (1,7:1).
+    // EN: Grey (2.5:1 on the row) and neon (1.7:1) outline buttons.
+    [class~="btn-outline-secondary"], [class~="btn-outline-primary"] {
+        --bs-btn-color: var(--bs-table-color);
+        --bs-btn-border-color: var(--bs-table-color);
+    }
+    // Clase de la tarea programada (tool_task la pinta en #888 fijo, 3,1:1 sobre la fila señalada).
+    // EN: Scheduled task class (tool_task paints it a fixed #888, 3.1:1 on the highlighted row).
+    .task-class { color: var(--bs-secondary-color) !important; }
+    // Una lista o un menú de dentro (el del propio botón de acciones) y la cabecera y el pie de una tabla
+    // anidada traen su fondo oscuro: conservan el texto claro. El cuerpo de la tabla anidada no: sus
+    // celdas son transparentes y dejan ver la fila pálida (el texto secundario claro daba ahí 1,05:1).
+    // EN: A list or a menu inside (the action button's own) and the head and foot of a nested table bring
+    // their dark background: they keep the light text. The body of the nested table does not: its cells
+    // are transparent and show the pale row (light secondary text gave 1.05:1 there).
+    .table thead, .table tfoot, .list-group, .dropdown-menu {
+        --bs-table-color: #{$body-emphasis-color};
+        --bs-emphasis-color: #{$body-emphasis-color};
+        --bs-emphasis-color-rgb: #{red($body-emphasis-color)}, #{green($body-emphasis-color)}, #{blue($body-emphasis-color)};
+        --bs-secondary-color: #{$body-secondary-color};
+    }
+}
+// Los tonos suaves de los demás colores (.bg-*-subtle, .list-group-item-*) siguen siendo fondos claros,
+// como en las alertas: el texto sin color propio y los enlaces de dentro toman el tono oscuro de su
+// color, que es el que usa la alerta (el texto claro del tema daba 1,1:1 y el enlace 1,5:1). Los
+// enlaces que traen fondo propio (elementos de lista y de menú, paginación, pestañas) no se tocan.
+// EN: The subtle shades of the other colours (.bg-*-subtle, .list-group-item-*) remain light backgrounds,
+// as in alerts: text without a colour of its own and the links inside take the dark shade of their
+// colour, the one the alert uses (the theme's light text gave 1.1:1 and the link 1.5:1). Links that
+// bring their own background (list and menu items, pagination, tabs) are left alone.
+// Tampoco las insignias con enlace y fondo propio (a.badge.bg-*), que traen su color (el tono oscuro heredado daba
+// 1,1-1,9:1 sobre el fondo de la insignia).
+// EN: Nor link badges with a background of their own (a.badge.bg-*), which bring their colour (the inherited dark
+// shade gave 1.1-1.9:1 on the badge background).
+@each $color in (primary, secondary, success, info, warning, danger) {
+    .bg-#{$color}-subtle { color: var(--bs-#{$color}-text-emphasis); }
+    .list-group-item-#{$color} {
+        --bs-list-group-action-color: var(--bs-#{$color}-text-emphasis);
+        --bs-list-group-action-hover-color: var(--bs-#{$color}-text-emphasis);
+        --bs-list-group-action-active-color: var(--bs-#{$color}-text-emphasis);
+    }
+}
+// Igual en un elemento de lista de color que no es él mismo el enlace (el color de enlace daba 1,3-1,6:1).
+// EN: Likewise in a coloured list item that is not itself the link (the link colour gave 1.3-1.6:1).
+:is(
+    .bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle,
+    .list-group-item-primary, .list-group-item-secondary, .list-group-item-success, .list-group-item-info, .list-group-item-warning, .list-group-item-danger
+) a:not(.btn):not(.list-group-item):not(.dropdown-item):not(.page-link):not(.nav-link):not([class~="badge"][class*="bg-"]) {
+    color: inherit;
+    text-decoration: underline;
+}
+// Las pestañas sin elegir no tienen fondo propio: heredan también el tono oscuro (la elegida conserva el suyo).
+// EN: Unchosen tabs have no background of their own: they inherit the dark shade too (the chosen one keeps its own).
+:is(.bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle) .nav-link:not(.active) { color: inherit; }
+// La pestaña elegida de .nav-tabs tampoco tiene fondo y el tema le fuerza el color claro de los títulos
+// (1,0-1,1:1 sobre el tono pálido): hereda el tono oscuro. No en la navegación secundaria, cuya barra
+// (.secondary-navigation .navigation) trae el fondo oscuro de la página: ahí las pestañas conservan su
+// texto claro.
+// EN: The chosen tab of .nav-tabs has no background either and the theme forces the light heading colour
+// on it (1.0-1.1:1 on the pale shade): it inherits the dark shade. Not in the secondary navigation,
+// whose bar (.secondary-navigation .navigation) brings the dark page background: tabs keep their light
+// text there.
+:is(.bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle) .nav-tabs .nav-link.active { color: inherit !important; }
+:is(.bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle) .secondary-navigation .navigation .nav-link.active { color: $neon-titulos !important; }
+:is(.bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle) .secondary-navigation .navigation .nav-link:not(.active) {
+    color: var(--bs-nav-link-color);
+    &:hover, &:focus { color: var(--bs-nav-link-hover-color); }
+    // La desactivada, con el color fijo del tema: su variable sale del «texto secundario», que dentro del
+    // tono pálido es oscuro (1,0:1 sobre la barra oscura).
+    // EN: The disabled one, in the theme's fixed colour: its variable comes from the "secondary text",
+    // which is dark inside the pale shade (1.0:1 on the dark bar).
+    &.disabled { color: $body-secondary-color; }
+}
+// Dentro de esos fondos claros (y de las alertas de color), el «texto con énfasis» y el «texto
+// secundario» de Bootstrap vuelven a ser oscuros: con los del tema, claros, daban 1,1:1.
+// EN: Inside those light backgrounds (and the coloured alerts), Bootstrap's "emphasis text" and
+// "secondary text" are dark again: the theme's light ones gave 1.1:1.
+:is(
+    .bg-primary-subtle, .bg-secondary-subtle, .bg-success-subtle, .bg-info-subtle, .bg-warning-subtle, .bg-danger-subtle,
+    .alert-primary, .alert-secondary, .alert-success, .alert-info, .alert-warning, .alert-danger,
+    .list-group-item-primary, .list-group-item-secondary, .list-group-item-success, .list-group-item-info, .list-group-item-warning, .list-group-item-danger
+) {
+    --bs-emphasis-color: #{$neon-fondo};
+    --bs-emphasis-color-rgb: #{red($neon-fondo)}, #{green($neon-fondo)}, #{blue($neon-fondo)};
+    --bs-secondary-color: #{rgba($neon-fondo, .8)};
+    // Una lista o un menú de dentro y la cabecera y el pie de una tabla traen su propio fondo oscuro:
+    // conservan el texto claro (el enlace de lista bajo el ratón quedaba oscuro sobre su panel, 1,3:1).
+    // El cuerpo de la tabla no: sus celdas son transparentes y dejan ver el fondo pálido.
+    // EN: A list or a menu inside and the head and foot of a table bring their own dark background: they
+    // keep the light text (the hovered list link came out dark on its panel, 1.3:1). The table body does
+    // not: its cells are transparent and show the pale background.
+    .table thead, .table tfoot, .list-group, .dropdown-menu {
+        --bs-table-color: #{$body-emphasis-color};
+        --bs-emphasis-color: #{$body-emphasis-color};
+        --bs-emphasis-color-rgb: #{red($body-emphasis-color)}, #{green($body-emphasis-color)}, #{blue($body-emphasis-color)};
+        --bs-secondary-color: #{$body-secondary-color};
+    }
+    // La cabecera y el pie de una tabla de color (.table-warning…, y .table-dark, que en este tema es clara)
+    // no son paneles oscuros: llevan el fondo pálido de su tabla y conservan sus valores oscuros (el texto
+    // claro daba ahí 1,07:1).
+    // EN: The head and foot of a coloured table (.table-warning…, and .table-dark, which is light in this
+    // theme) are not dark panels: they carry the pale background of their table and keep its dark values
+    // (light text gave 1.07:1 there).
+    .table:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-dark) > :is(thead, tfoot) {
+        --bs-table-color: inherit;
+        --bs-emphasis-color: inherit;
+        --bs-emphasis-color-rgb: inherit;
+        --bs-secondary-color: inherit;
+    }
+}
+// Sobre el fondo claro de una lista de color, el contorno de foco va del color oscuro del texto (el neón
+// no se vería). EN: On the light background of a coloured list item the focus outline takes the dark
+// text colour (neon would not show).
+:is(.list-group-item-primary, .list-group-item-secondary, .list-group-item-success, .list-group-item-info, .list-group-item-warning, .list-group-item-danger).list-group-item-action:focus-visible {
+    outline-color: currentcolor;
+}
+// Listas «light» y «dark»: bajo el ratón Bootstrap les pone de fondo su tono de borde, un gris medio
+// para su texto claro (3,9:1). EN: "light" and "dark" list items: on hover Bootstrap uses their border
+// shade as background, a mid grey for their light text (3.9:1).
+// Foco de teclado en los enlaces de lista: Bootstrap solo cambia el fondo (de un panel a otro, casi
+// igual, y nada en forced-colors). Contorno del color neón, que el modo de alto contraste conserva.
+// EN: Keyboard focus on list links: Bootstrap only changes the background (from one panel to another,
+// nearly the same, and nothing in forced-colors). Neon outline, which high-contrast mode keeps.
+.list-group-item-action:focus-visible { outline: .2rem solid $neon-acento; outline-offset: -.2rem; }
+// El elemento elegido ya es neón: su contorno, del color del texto que lleva encima.
+// EN: The chosen item is already neon: its outline takes the colour of the text on it.
+.list-group-item-action.active:focus-visible { outline-color: $neon-tinta; }
+.list-group-item-light { --bs-list-group-action-hover-bg: #{$gray-300}; --bs-list-group-action-active-bg: #{$gray-300}; }
+.list-group-item-dark { --bs-list-group-action-hover-bg: #{$input-border-color}; --bs-list-group-action-active-bg: #{$input-border-color}; }
+// Datos del fichero junto a su nombre (tamaño, tipo, fecha): mod_resource los pinta en gris oscuro fijo
+// (#555, 2,2:1 sobre la tarjeta). EN: file details next to its name (size, type, date): mod_resource
+// paints them in a fixed dark grey (#555, 2.2:1 on the card).
+.resourcelinkdetails { color: $gray-600; }
+// Moodle 5.2: la cabecera de las ventanas de diálogo antiguas pone «color: initial» (negro) y la × de
+// cerrar lo hereda; sobre el panel oscuro no se veía. Moodle 5.3 ya escribe «inherit».
+// EN: Moodle 5.2: the header of the legacy dialogue windows sets "color: initial" (black) and the
+// closing × inherits it; it could not be seen on the dark panel. Moodle 5.3 already writes "inherit".
+@if not $ef-fuentes-moodle {
+    .moodle-dialogue-base .moodle-dialogue-wrap .moodle-dialogue-hd.yui3-widget-hd,
+    .moodle-dialogue-base .closebutton { color: inherit; }
+}
 // Contenedor del login de Boost Union (blanco fijo).
 // EN: Boost Union login container (hard-coded white).
 .login-container, .login-wrapper { background-color: $neon-panel !important; color: $neon-texto; }
@@ -419,4 +831,61 @@ $breadcrumb-active-color: #c6cdd9;
     --mds-bg-surface-strong: #{$gray-300};
     --mds-border-subtle: #{$neon-borde};
     --mds-border-default: #{$input-border-color};
+}
+
+@if $ef-fuentes-moodle {
+    // Moodle 5.3: los componentes del design system (pestañas .mds-nav-pill de Boost Union para 5.3,
+    // interruptores, desplegables…) toman el texto de tokens --mds-text-* pensados para fondo claro
+    // (gris oscuro sobre este fondo). Siguen aquí a los tokens del preset.
+    // EN: Moodle 5.3: design-system components (the .mds-nav-pill tabs of Boost Union for 5.3, switches,
+    // dropdowns…) take their text from --mds-text-* tokens meant for a light background (dark grey on
+    // this background). Here they follow the preset tokens.
+    :root {
+        --mds-text-default: #{$neon-texto};
+        --mds-text-emphasis: #{$neon-titulos};
+        --mds-text-subtle: #{$gray-700};
+        --mds-text-muted: #{$gray-600};
+        // Y los fondos neutros sobre los que esos componentes ponen ese texto (botón secundario, elemento
+        // de menú bajo el ratón o elegido), que de serie son grises claros y azul pálido.
+        // EN: And the neutral backgrounds those components put that text on (secondary button, menu
+        // item when hovered or chosen), which are light greys and pale blue by default.
+        --mds-bg-interactive-secondary-default: #{$gray-200};
+        --mds-bg-interactive-secondary-hover: #{$gray-300};
+        --mds-bg-interactive-secondary-active: #{$gray-300};
+        --mds-bg-interactive-secondary-disabled: #{$gray-100};
+        --mds-bg-interactive-primary-default-light: #{mix($neon-acento, $neon-panel-2, 15%)};
+        --mds-bg-nav-pill-hover: #{$gray-200};
+        --mds-bg-nav-pill-pressed: #{$gray-300};
+        --mds-bg-nav-pill-selected: #{$gray-300};
+        --mds-focus-default: #{$neon-acento};
+    }
+    // Etiqueta del tipo de fichero junto al nombre («PDF»): Moodle 5.3 le da fondo blanco fijo
+    // (--bs-white) y texto en --bs-gray-600, claro con la escala invertida (2,5:1).
+    // EN: File type label next to the name ("PDF"): Moodle 5.3 gives it a fixed white background
+    // (--bs-white) and --bs-gray-600 text, which is light with the inverted scale (2.5:1).
+    .activity-item .activity-name-area .activitybadge.badge-none {
+        background-color: $neon-panel-2;
+        border-color: $gray-400;
+        color: $gray-700;
+    }
+    // Boost Union para Moodle 5.3 pinta el menú principal y las pestañas con .mds-nav-pill en vez de
+    // .nav-link: en la barra, mismo texto y mismo realce bajo el ratón que las .nav-link de arriba; y el
+    // punto de la pestaña elegida (azul fijo de Moodle), del color neón.
+    // EN: Boost Union for Moodle 5.3 renders the main menu and the tabs with .mds-nav-pill instead of
+    // .nav-link: in the bar, same text and same hover highlight as the .nav-link rules above; and the
+    // dot of the chosen tab (Moodle's fixed blue) takes the neon colour.
+    .navbar.fixed-top .mds-nav-pill {
+        color: $neon-texto;
+        &:hover {
+            color: $neon-acento;
+            @if $neon-brillo { text-shadow: 0 0 12px rgba($neon-acento, .6); }
+        }
+    }
+    .mds-nav-pill .mds-nav-pill__indicator, .mds-nav-pill.active::before { background-color: $neon-acento !important; }
+    // Alto contraste: el relleno y el punto de la pestaña elegida desaparecen; se marca subrayando su rótulo.
+    // EN: High contrast: the fill and the dot of the chosen tab are gone; its label is underlined instead.
+    @media (forced-colors: active) {
+        .mds-nav-pill.mds-nav-pill--selected .mds-nav-pill__label,
+        .mds-nav-pill.active .mds-nav-pill__label { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .3em; }
+    }
 }
